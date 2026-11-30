@@ -5061,72 +5061,63 @@ function mostrarReemplazos(nombre){
         .toLowerCase()
         .trim();
 
-    function mostrarResultados(){
-        const consulta = normalizar(buscador.value);
-        const coincidencias = catalogo.filter(nombre =>
-            consulta
-                ? normalizar(nombre).includes(consulta)
-                : Boolean(imagenes[nombre])
-        );
+ function mostrarResultados(){
+    const consulta = normalizar(buscador.value);
+    const coincidencias = catalogo.filter(nombre =>
+        consulta
+            ? normalizar(nombre).includes(consulta)
+            : Boolean(imagenes[nombre])
+    );
 
-        resultados.replaceChildren();
-        estado.textContent = !coincidencias.length
-            ? "No se encontraron ejercicios con ese nombre."
-            : consulta
-                ? `${coincidencias.length} resultado(s).`
-                : "Imágenes disponibles. Buscá por nombre para consultar el catálogo.";
+    resultados.replaceChildren();
+    estado.textContent = coincidencias.length
+        ? "Tocá un ejercicio para ver su imagen."
+        : "No se encontraron ejercicios con ese nombre.";
 
-coincidencias.forEach(nombre => {
-    const ficha = document.createElement("details");
-    ficha.className = "biblioteca-ficha";
+    coincidencias.forEach(nombre => {
+        const ficha = document.createElement("details");
+        ficha.className = "biblioteca-ficha";
 
-    const titulo = document.createElement("summary");
-    titulo.textContent = nombre;
-    titulo.style.cursor = "pointer";
-    titulo.style.fontWeight = "700";
-    ficha.appendChild(titulo);
+        const titulo = document.createElement("summary");
+        titulo.textContent = nombre;
+        titulo.style.cursor = "pointer";
+        titulo.style.fontWeight = "700";
+        ficha.appendChild(titulo);
 
-    ficha.addEventListener("toggle", () => {
-        if (!ficha.open) return;
+        ficha.addEventListener("toggle", () => {
+            if (!ficha.open) return;
 
-        // Cerrar cualquier otra ficha abierta.
-        resultados.querySelectorAll("details[open]").forEach(otra => {
-            if (otra !== ficha) otra.open = false;
+            resultados.querySelectorAll("details[open]").forEach(otra => {
+                if (otra !== ficha) otra.open = false;
+            });
+
+            if (ficha.dataset.cargada) return;
+            ficha.dataset.cargada = "true";
+
+            const archivo = imagenes[nombre];
+            if (!archivo) {
+                const aviso = document.createElement("p");
+                aviso.textContent = "Todavía no tiene imagen.";
+                ficha.appendChild(aviso);
+                return;
+            }
+
+            const imagen = document.createElement("img");
+            imagen.alt = "Referencia visual de " + nombre;
+            imagen.style.marginTop = "8px";
+            imagen.addEventListener("error", () => {
+                const aviso = document.createElement("p");
+                aviso.textContent = "No se pudo cargar la imagen.";
+                imagen.replaceWith(aviso);
+            }, { once: true });
+
+            ficha.appendChild(imagen);
+            imagen.src = "./img/ejercicios/" + archivo;
         });
 
-        // No volver a crear la imagen al reabrir la ficha.
-        if (ficha.dataset.cargada) return;
-        ficha.dataset.cargada = "true";
-
-        const archivo = imagenes[nombre];
-
-        if (!archivo) {
-            const aviso = document.createElement("p");
-            aviso.textContent = "Todavía no tiene imagen.";
-            ficha.appendChild(aviso);
-            return;
-        }
-
-        const imagen = document.createElement("img");
-        imagen.alt = "Referencia visual de " + nombre;
-        imagen.style.marginTop = "8px";
-
-        imagen.addEventListener("error", () => {
-            const aviso = document.createElement("p");
-            aviso.textContent = "No se pudo cargar la imagen.";
-            imagen.replaceWith(aviso);
-        }, { once: true });
-
-        ficha.appendChild(imagen);
-        imagen.src = "./img/ejercicios/" + archivo;
+        resultados.appendChild(ficha);
     });
-
-    resultados.appendChild(ficha);
-});
-
-        
-    }
-
+}
     boton.addEventListener("click", () => {
         if(ventana.open){
             return;
