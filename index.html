@@ -1915,6 +1915,119 @@ body.dark.modo-entrenar .progreso-entrenar{
 .referencia-ejercicio:focus-visible {
     outline: 2px solid #7fb3ff;
     outline-offset: 2px;
+}
+
+/* ===== BIBLIOTECA VISUAL ===== */
+
+#abrirBiblioteca {
+    display:block;
+    width:auto;
+    max-width:100%;
+    margin:0 auto 14px;
+    padding:9px 14px;
+    border:1px solid #aab6cc;
+    border-radius:8px;
+    background:linear-gradient(#fff, #e8edf7);
+    color:#0b2c6b;
+    box-shadow:0 3px 0 #8a98ae;
+    font-size:14px;
+    font-weight:700;
+}
+
+.dark #abrirBiblioteca {
+    background:linear-gradient(#333a46, #222832);
+    color:#e7ecf5;
+    border-color:#4e5868;
+    box-shadow:0 3px 0 #11161e;
+}
+
+#bibliotecaVisual {
+    width:min(520px, calc(100% - 24px));
+    max-height:85vh;
+    padding:16px;
+    overflow:auto;
+    border:1px solid #aab6cc;
+    border-radius:12px;
+    background:#f4f6f9;
+    color:#0b2c6b;
+}
+
+.dark #bibliotecaVisual {
+    background:#222832;
+    color:#e7ecf5;
+    border-color:#4e5868;
+    color-scheme:dark;
+}
+
+#bibliotecaVisual::backdrop {
+    background:rgba(0,0,0,.7);
+}
+
+.biblioteca-cabecera {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:14px;
+}
+
+.biblioteca-cabecera h2 {
+    margin:0;
+    font-size:18px;
+}
+
+#bibliotecaVisual .biblioteca-cerrar {
+    width:auto;
+    margin:0;
+    padding:8px 10px;
+    font-size:14px;
+}
+
+#buscarEjercicio {
+    display:block;
+    width:100%;
+    min-height:40px;
+    margin-top:5px;
+    padding:8px;
+    border:1px solid #aab6cc;
+    border-radius:8px;
+    font-size:16px;
+}
+
+#buscarEjercicio:focus-visible,
+#abrirBiblioteca:focus-visible,
+#bibliotecaVisual button:focus-visible {
+    outline:2px solid #4777cc;
+    outline-offset:3px;
+}
+
+#estadoBiblioteca {
+    font-size:13px;
+}
+
+.biblioteca-ficha {
+    margin:0 0 10px;
+    padding:10px;
+    border:1px solid #aab6cc;
+    border-radius:8px;
+}
+
+.biblioteca-ficha h3 {
+    margin:0 0 6px;
+    font-size:15px;
+}
+
+.biblioteca-ficha img {
+    display:block;
+    width:100%;
+    max-height:320px;
+    object-fit:contain;
+    border-radius:6px;
+}
+
+.biblioteca-ficha p {
+    margin:0;
+    font-size:13px;
 }    
     
 </style>
@@ -1954,6 +2067,28 @@ body.dark.modo-entrenar .progreso-entrenar{
         Ver resumen
     </button>
 </nav>
+
+<button type="button" id="abrirBiblioteca" class="biblioteca-btn">
+    📚 Biblioteca de ejercicios
+</button>
+
+<dialog id="bibliotecaVisual" aria-labelledby="bibliotecaTitulo">
+    <div class="biblioteca-cabecera">
+        <h2 id="bibliotecaTitulo">Biblioteca de ejercicios</h2>
+
+        <form method="dialog">
+            <button type="submit" class="biblioteca-cerrar">Cerrar</button>
+        </form>
+    </div>
+
+    <label for="buscarEjercicio">Buscar por nombre</label>
+    <input type="search" id="buscarEjercicio"
+           placeholder="Ej.: press banca, remo, plancha"
+           autocomplete="off">
+
+    <p id="estadoBiblioteca" role="status"></p>
+    <div id="resultadosBiblioteca"></div>
+</dialog>    
 
 <p id="progresoEntrenar" class="progreso-entrenar" aria-live="polite"></p>    
 
@@ -4871,6 +5006,95 @@ function mostrarReemplazos(nombre){
         characterData:true,
         subtree:true
     });
+
+    /* ===== BIBLIOTECA VISUAL ===== */
+
+(() => {
+    const boton = document.getElementById("abrirBiblioteca");
+    const ventana = document.getElementById("bibliotecaVisual");
+    const buscador = document.getElementById("buscarEjercicio");
+    const estado = document.getElementById("estadoBiblioteca");
+    const resultados = document.getElementById("resultadosBiblioteca");
+
+    if(!boton || !ventana || !buscador || !estado || !resultados){
+        return;
+    }
+
+    // Agregá acá cada imagen que ya hayas subido a GitHub.
+    const imagenes = {
+        "Press banca": "press-banca.webp"
+    };
+
+    const catalogo = [...new Set([
+        ...Object.values(bibliotecaEjercicios).flat(),
+        ...Object.keys(imagenes)
+    ])].sort((a, b) => a.localeCompare(b, "es"));
+
+    const normalizar = texto => texto
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+
+    function mostrarResultados(){
+        const consulta = normalizar(buscador.value);
+        const coincidencias = catalogo.filter(nombre =>
+            consulta
+                ? normalizar(nombre).includes(consulta)
+                : Boolean(imagenes[nombre])
+        );
+
+        resultados.replaceChildren();
+        estado.textContent = !coincidencias.length
+            ? "No se encontraron ejercicios con ese nombre."
+            : consulta
+                ? `${coincidencias.length} resultado(s).`
+                : "Imágenes disponibles. Buscá por nombre para consultar el catálogo.";
+
+        coincidencias.forEach(nombre => {
+            const ficha = document.createElement("article");
+            ficha.className = "biblioteca-ficha";
+
+            const titulo = document.createElement("h3");
+            titulo.textContent = nombre;
+            ficha.appendChild(titulo);
+
+            const archivo = imagenes[nombre];
+
+            if(archivo){
+                const imagen = document.createElement("img");
+                imagen.alt = "Referencia visual de " + nombre;
+                imagen.loading = "lazy";
+                imagen.addEventListener("error", () => {
+                    const aviso = document.createElement("p");
+                    aviso.textContent = "No se pudo cargar la imagen.";
+                    imagen.replaceWith(aviso);
+                }, { once:true });
+                imagen.src = "./img/ejercicios/" + archivo;
+                ficha.appendChild(imagen);
+            }else{
+                const aviso = document.createElement("p");
+                aviso.textContent = "Todavía no tiene imagen.";
+                ficha.appendChild(aviso);
+            }
+
+            resultados.appendChild(ficha);
+        });
+    }
+
+    boton.addEventListener("click", () => {
+        if(ventana.open){
+            return;
+        }
+
+        buscador.value = "";
+        mostrarResultados();
+        ventana.showModal();
+    });
+
+    buscador.addEventListener("input", mostrarResultados);
+    ventana.addEventListener("close", () => boton.focus());
+})();
 
     let vistaInicial = window.matchMedia("(max-width:768px)").matches
         ? "entrenar"
