@@ -2110,6 +2110,49 @@ body.modo-entrenar .salto-entrenar{
 .dark .exercise.pendiente-destacado{
     outline-color:#7fb3ff;
 }    
+
+/* ===== EVOLUCIÓN DE CARGA ===== */
+
+#evolucionHistorial{
+    margin:10px 0 14px;
+    padding:12px;
+    border:1px solid #aab6cc;
+    border-radius:10px;
+    background:linear-gradient(#fff, #eef2f8);
+    box-shadow:0 3px 0 #a0abc0;
+    color:#0b2c6b;
+}
+
+#evolucionHistorial h3{
+    margin:0 0 6px;
+    font-size:15px;
+}
+
+#evolucionHistorial p{
+    margin:0;
+    font-size:13px;
+    line-height:1.4;
+}
+
+#evolucionHistorial svg{
+    display:block;
+    width:100%;
+    max-width:540px;
+    height:auto;
+    margin:8px auto 0;
+    color:#2956ad;
+}
+
+.dark #evolucionHistorial{
+    background:linear-gradient(#333a46, #222832);
+    border-color:#4e5868;
+    box-shadow:0 3px 0 #11161e;
+    color:#e7ecf5;
+}
+
+.dark #evolucionHistorial svg{
+    color:#7fb3ff;
+}    
     
 </style>
 </head>
@@ -2970,6 +3013,8 @@ body.modo-entrenar .salto-entrenar{
 
     </div>
 
+   <div id="evolucionHistorial" hidden></div>     
+
     <div id="listaHistorial">
 
         Seleccioná un ejercicio para ver sus cargas.
@@ -3689,6 +3734,102 @@ function registrarHistorial(fila){
 
     actualizarSelectorHistorial();
 
+    /* ===== EVOLUCIÓN DE CARGA ===== */
+
+function mostrarEvolucionHistorial(nombre){
+    const panel = document.getElementById("evolucionHistorial");
+    if(!panel) return;
+
+    panel.replaceChildren();
+    panel.hidden = true;
+    if(!nombre) return;
+
+    const registros = leerHistorial()[nombre];
+    if(!Array.isArray(registros)) return;
+
+    const sesiones = registros
+        .filter(r => r &&
+            typeof r.fecha === "string" &&
+            /^\d{4}-\d{2}-\d{2}$/.test(r.fecha) &&
+            Number.isFinite(r.peso) &&
+            r.peso > 0
+        )
+        .sort((a, b) => a.fecha.localeCompare(b.fecha));
+
+    if(!sesiones.length) return;
+
+    const titulo = document.createElement("h3");
+    titulo.textContent = "Evolución de carga";
+
+    const resumen = document.createElement("p");
+    panel.append(titulo, resumen);
+    panel.hidden = false;
+
+    const primera = sesiones[0];
+    const ultima = sesiones[sesiones.length - 1];
+
+    if(sesiones.length === 1){
+        resumen.textContent =
+            formatoKg(ultima.peso) +
+            " kg en la única sesión registrada. Con dos sesiones se dibuja la línea.";
+        return;
+    }
+
+    resumen.textContent =
+        formatoKg(primera.peso) + " kg → " +
+        formatoKg(ultima.peso) + " kg · " +
+        sesiones.length + " sesiones";
+
+    const pesos = sesiones.map(s => s.peso);
+    const minimo = Math.min(...pesos);
+    const maximo = Math.max(...pesos);
+
+    const svgNS = "http://www.w3.org/2000/svg";
+    const grafico = document.createElementNS(svgNS, "svg");
+    grafico.setAttribute("viewBox", "0 0 320 110");
+    grafico.setAttribute("role", "img");
+    grafico.setAttribute("aria-label",
+        "Evolución de carga de " + nombre +
+        ", de la sesión más antigua a la más reciente. " +
+        resumen.textContent + ". El detalle está en la lista de abajo."
+    );
+
+    const puntos = sesiones.map((sesion, i) => ({
+        x: 12 + i * 296 / (sesiones.length - 1),
+        y: minimo === maximo
+            ? 55
+            : 94 - (sesion.peso - minimo) * 78 / (maximo - minimo),
+        sesion
+    }));
+
+    const linea = document.createElementNS(svgNS, "polyline");
+    linea.setAttribute("points", puntos.map(p => `${p.x},${p.y}`).join(" "));
+    linea.setAttribute("fill", "none");
+    linea.setAttribute("stroke", "currentColor");
+    linea.setAttribute("stroke-width", "2.5");
+    linea.setAttribute("stroke-linejoin", "round");
+    grafico.appendChild(linea);
+
+    puntos.forEach(({x, y, sesion}) => {
+        const punto = document.createElementNS(svgNS, "circle");
+        punto.setAttribute("cx", x);
+        punto.setAttribute("cy", y);
+        punto.setAttribute("r", "4");
+        punto.setAttribute("fill", "currentColor");
+
+        const detalle = document.createElementNS(svgNS, "title");
+        detalle.textContent =
+            formatearFechaHistorial(sesion.fecha) + " · " +
+            formatoKg(sesion.peso) + " kg" +
+            (sesion.serie ? " · " + sesion.serie : "");
+
+        punto.appendChild(detalle);
+        grafico.appendChild(punto);
+    });
+
+    panel.appendChild(grafico);
+}
+
     mostrarHistorialEjercicio(
         nombre
     );
@@ -3781,11 +3922,9 @@ function actualizarSelectorHistorial(){
 }
 
 window.actualizarSelectorHistorial =
-    actualizarSelectorHistorial; 
+    actualizarSelectorHistorial;     
 
-function mostrarHistorialEjercicio(
-    nombre
-){
+function mostrarHistorialEjercicio(nombre){
 
     const lista =
         document.getElementById(
@@ -3797,6 +3936,7 @@ function mostrarHistorialEjercicio(
     }
 
     lista.innerHTML = "";
+    mostrarEvolucionHistorial(nombre);
 
     if(!nombre){
 
