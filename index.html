@@ -2052,6 +2052,23 @@ body.modo-entrenar .exercise > .ultima-carga:not([hidden]){
 body.dark.modo-entrenar .exercise > .ultima-carga:not([hidden]){
     color:#b9c4d4;
 }
+
+#bibliotecaVisual .biblioteca-filtro{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    min-height:40px;
+    margin-top:6px;
+    font-size:14px;
+    cursor:pointer;
+}
+
+#bibliotecaVisual .biblioteca-filtro input{
+    width:17px;
+    height:17px;
+    margin:0;
+    accent-color:#4777cc;
+}    
     
 </style>
 </head>
@@ -2109,6 +2126,11 @@ body.dark.modo-entrenar .exercise > .ultima-carga:not([hidden]){
            placeholder="Ej.: press banca, remo, plancha"
            autocomplete="off">
 
+<label class="biblioteca-filtro">
+    <input type="checkbox" data-biblioteca-solo-imagen checked>
+    Solo con imagen
+</label>
+    
     <p id="estadoBiblioteca" role="status"></p>
     <div id="resultadosBiblioteca"></div>
 </dialog>    
@@ -5081,6 +5103,7 @@ function mostrarReemplazos(nombre){
     const buscador = document.getElementById("buscarEjercicio");
     const estado = document.getElementById("estadoBiblioteca");
     const resultados = document.getElementById("resultadosBiblioteca");
+    const soloImagen = ventana?.querySelector("[data-biblioteca-solo-imagen]");
 
     if(!boton || !ventana || !buscador || !estado || !resultados){
         return;
@@ -5138,11 +5161,12 @@ function mostrarReemplazos(nombre){
 
  function mostrarResultados(){
     const consulta = normalizar(buscador.value);
-    const coincidencias = catalogo.filter(nombre =>
-        consulta
-            ? normalizar(nombre).includes(consulta)
-            : Boolean(imagenes[nombre])
-    );
+    const coincidencias = catalogo.filter(nombre => {
+    const coincide = !consulta || normalizar(nombre).includes(consulta);
+    const tieneImagen = Object.prototype.hasOwnProperty.call(imagenes, nombre);
+
+    return coincide && (!soloImagen?.checked || tieneImagen);
+});
 
     resultados.replaceChildren();
     estado.textContent = coincidencias.length
@@ -5204,6 +5228,7 @@ function mostrarReemplazos(nombre){
     });
 
     buscador.addEventListener("input", mostrarResultados);
+    soloImagen?.addEventListener("change", mostrarResultados);
     ventana.addEventListener("close", () => boton.focus());
 })();
 
