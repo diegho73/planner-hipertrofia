@@ -2471,15 +2471,35 @@ body.modo-entrenar .actions{
 
 @media (max-width:768px){
     .planner-superior{
-        grid-template-columns:minmax(0, 1fr) 44px;
+        grid-template-columns:44px minmax(0, 1fr) 44px;
+        gap:6px;
     }
 
     .planner-superior > .planner-encabezado{
-        grid-column:1;
+        grid-column:2;
+        grid-row:1;
+        justify-self:center;
+        max-width:100%;
+        gap:8px;
+        padding:10px 8px;
+    }
+
+    .planner-superior .planner-emblema{
+        width:34px;
+    }
+
+    .planner-superior .planner-subtitulo{
+        font-size:9px;
+        letter-spacing:.08em;
+    }
+
+    body .planner-superior .planner-encabezado h1{
+        font-size:clamp(17px, 5vw, 23px);
     }
 
     body .planner-superior #darkModeBtn{
-        grid-column:2;
+        grid-column:3;
+        grid-row:1;
     }
 }    
     
