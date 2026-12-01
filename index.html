@@ -2339,13 +2339,88 @@ body.dark.modo-entrenar .workout-day .exercise.completed
 :is(.exercise-select, .series, .weight){
     border-color:#46556b !important;
 }
+
+/* ===== ENCABEZADO CON RELIEVE ===== */
+
+.planner-encabezado{
+    display:flex;
+    align-items:center;
+    gap:clamp(10px, 2vw, 16px);
+    width:fit-content;
+    max-width:100%;
+    margin:16px auto;
+    padding:clamp(10px, 2vw, 16px) clamp(14px, 3vw, 24px);
+    border:1px solid #c1cde0;
+    border-radius:16px;
+    background:linear-gradient(160deg, #fff, #e8effb);
+    box-shadow:
+        inset 0 1px 0 #fff,
+        0 4px 0 #bcc9df,
+        0 9px 20px rgba(22, 47, 90, .12);
+}
+
+.planner-encabezado .planner-emblema{
+    display:grid;
+    place-items:center;
+    flex:none;
+    width:clamp(38px, 6vw, 48px);
+    aspect-ratio:1;
+    border:1px solid #3c65ad;
+    border-radius:11px;
+    background:linear-gradient(#3d6cbb, #224481);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 3px 0 #142e5d;
+    font-size:clamp(20px, 4vw, 25px);
+}
+
+.planner-encabezado .planner-subtitulo{
+    margin:0 0 4px;
+    color:#4b6082;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:.12em;
+}
+
+.planner-encabezado h1,
+body.modo-entrenar .planner-encabezado h1{
+    margin:0;
+    color:#173667;
+    font-size:clamp(23px, 5vw, 34px);
+    line-height:1.08;
+    text-align:left;
+    text-shadow:0 1px 0 #fff;
+}
+
+body.dark .planner-encabezado{
+    background:linear-gradient(160deg, #293952, #182131);
+    border-color:#465b7b;
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.12),
+        0 4px 0 #0c111b,
+        0 10px 24px rgba(0,0,0,.32);
+}
+
+body.dark .planner-encabezado .planner-subtitulo{
+    color:#afc6eb;
+}
+
+body.dark .planner-encabezado h1{
+    color:#f0f5ff;
+    text-shadow:0 2px 2px rgba(0,0,0,.55);
+}    
     
 </style>
 </head>
 
 <body>
 
-<h1>💪 RUTINA SEMANAL </h1>
+<header class="planner-encabezado">
+    <span class="planner-emblema" aria-hidden="true">💪</span>
+
+    <div>
+        <p class="planner-subtitulo">PLAN DE ENTRENAMIENTO</p>
+        <h1>Rutina semanal</h1>
+    </div>
+</header>
 
 <div class="actions">
 
