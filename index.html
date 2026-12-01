@@ -2068,6 +2068,47 @@ body.dark.modo-entrenar .exercise > .ultima-carga:not([hidden]){
     height:17px;
     margin:0;
     accent-color:#4777cc;
+}  
+
+/* ===== SIGUIENTE PENDIENTE ===== */
+
+.salto-entrenar{
+    display:none;
+}
+
+body.modo-entrenar .salto-entrenar{
+    display:grid;
+    justify-items:center;
+    margin:0 0 14px;
+}
+
+#siguientePendienteBtn{
+    width:auto;
+    max-width:100%;
+    min-height:40px;
+    margin:0;
+    font-size:13px;
+    font-weight:700;
+}
+
+#estadoSiguientePendiente{
+    margin:0;
+    text-align:center;
+    font-size:13px;
+}
+
+#estadoSiguientePendiente:not(:empty){
+    margin-top:6px;
+}
+
+.exercise.pendiente-destacado{
+    outline:2px solid #4777cc;
+    outline-offset:-2px;
+    border-radius:8px;
+}
+
+.dark .exercise.pendiente-destacado{
+    outline-color:#7fb3ff;
 }    
     
 </style>
@@ -2136,6 +2177,13 @@ body.dark.modo-entrenar .exercise > .ultima-carga:not([hidden]){
 </dialog>    
 
 <p id="progresoEntrenar" class="progreso-entrenar" aria-live="polite"></p>    
+
+<div class="salto-entrenar">
+    <button type="button" id="siguientePendienteBtn" class="tab-btn">
+        ↓ Ir al siguiente pendiente
+    </button>
+    <p id="estadoSiguientePendiente" role="status"></p>
+</div>    
 
 <details class="personal-panel">
 
@@ -5249,6 +5297,70 @@ function mostrarReemplazos(nombre){
     aplicarVista(vistaInicial, false);
 })();   
 
+/* ===== SIGUIENTE PENDIENTE ===== */
+
+(() => {
+    const boton = document.getElementById("siguientePendienteBtn");
+    const estado = document.getElementById("estadoSiguientePendiente");
+
+    if(!boton || !estado) return;
+
+    let filaDestacada = null;
+    let temporizador;
+
+    function limpiarAviso(){
+        clearTimeout(temporizador);
+        filaDestacada?.classList.remove("pendiente-destacado");
+        filaDestacada = null;
+        estado.textContent = "";
+    }
+
+    boton.addEventListener("click", () => {
+        limpiarAviso();
+
+        const pestaña = document.querySelector(".tabs .tab-btn.active");
+        const idDia = pestaña?.getAttribute("onclick")
+            ?.match(/mostrarDia\('([^']+)'\)/)?.[1];
+        const dia = idDia ? document.getElementById(idDia) : null;
+
+        if(!dia){
+            estado.textContent = "Seleccioná un día primero.";
+            return;
+        }
+
+        const checks = [...dia.querySelectorAll(
+            '.exercise input[type="checkbox"]'
+        )];
+
+        const pendiente = checks.find(check => !check.checked);
+
+        if(!pendiente){
+            estado.textContent = checks.length
+                ? "Día completo ✓"
+                : "Este día no tiene ejercicios.";
+            return;
+        }
+
+        filaDestacada = pendiente.closest(".exercise");
+        if(!filaDestacada) return;
+
+        filaDestacada.classList.add("pendiente-destacado");
+
+        const reducirMovimiento =
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        filaDestacada.scrollIntoView({
+            behavior: reducirMovimiento ? "auto" : "smooth",
+            block: "center"
+        });
+
+        temporizador = setTimeout(limpiarAviso, 2500);
+    });
+
+    document.querySelector(".tabs")?.addEventListener("click", limpiarAviso);
+})();
+
+    
 </script>  
 
 <script type="module">
