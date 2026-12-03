@@ -1,2 +1,2 @@
-# planner-hipertrofia
+# Rutina Semanal
 Rutina para hipertrofia, ganancia muscular
